@@ -20,7 +20,7 @@ condition, from a date, decided by a named person. The test: *if a new project
 showed up tomorrow, would this entry change what the system does with it?*
 
 - **Yes → here.** "Commission is a cost, not part of retail." "Insurance is
-  calculated on retail con IVA." "Two free years of maintenance by default."
+  calculated on installed cost con IVA." "Two free years of maintenance by default."
   Conventions the system relies on count too (seam semantics for adendas, the
   signing-date source of truth, what "signed" means).
 - **No, it describes one contract, project or row → not here.** A negotiated
@@ -79,13 +79,14 @@ data: this repository is public.
 | Date | Rule | Status | Entry |
 |---|---|---|---|
 | 2026-05-13 | Insurance starts after the grace period plus the estimate's offset (default 1 month); maintenance start is per estimate. | In effect | [entry](#e-maintenance-grace) |
-| 2026-05-14 | Insurance rate applies to retail con IVA; maintenance rate to installation cost sin IVA. | In effect | [entry](#e-service-bases) |
+| 2026-05-14 | Maintenance rate applies to installation cost sin IVA. (The insurance half, retail con IVA, is superseded 2026-11-23.) | In effect | [entry](#e-service-bases) |
 | 2026-05-14 | Albedo marks up insurance and maintenance cost by 30 % by default (amended 2026-10-20; was 10 %). | In effect | [entry](#e-premium-10) |
 | 2026-05-14 | The cash-flow legal fee column is sin IVA. | In effect | [entry](#e-legal-fee-sin-iva) |
 | 2026-07-27 | Insurance coverage ends 30 days after the last financing payment; Contado = No aplica. | In effect | [entry](#e-insurance-coverage) |
 | 2026-09-15 | The legal fee is an Albedo cost (in `predebt_cost_sin_iva` and `expense_services`) as well as client income. | In effect | [entry](#e-legal-fee-is-cost) |
 | 2026-10-21 | Two free years of maintenance by default (charges start year 3); a rep may shorten it per deal on the estimate form. | In effect | [entry](#e-free-maintenance-years) |
 | 2026-11-09 | Guatemala insurance base rate is 0.65 % everywhere; the location tiers are gone. HN and SV unchanged. | In effect | [entry](#e-gt-insurance-flat) |
+| 2026-11-23 | Insurance is charged on installed cost con IVA, the same amount every year of the term; quotes made before keep their stored insurance (no regeneration). | In effect | [entry](#e-insurance-installed-cost) |
 
 ### Cash flows, schedules and adendas
 
@@ -114,7 +115,7 @@ data: this repository is public.
 | 2026-08-26 | One `project_date` rule on every surface: override → signing date (from 2025-11-01) → first payment date. | In effect | [entry](#e-project-date-one-rule) |
 | 2026-10-02 | Signing date = the client contract on the root quote only; the quote column is a synced mirror. | In effect | [entry](#e-signing-date-contract-only) |
 | 2026-10-12 | Maintenance calendar = Cambio de Medidor date + 12 months per year (projects seeded since 2026-10-12). | In effect | [entry](#e-maintenance-anchor) |
-| 2026-11-12 | After the calendar is created, Operaciones may move dates, add notes, soft-delete (with a reason) and add extra visits; contract year, cost and who pays stay locked; a Cambio de Medidor correction skips dates moved by hand. | In effect | [entry](#e-maintenance-editable) |
+| 2026-11-12 | After the calendar is created, Operaciones may move dates, add notes, soft-delete (with a reason) and add extra visits; contract year, cost and who pays stay locked; a Cambio de Medidor correction skips dates moved by hand. Since 2026-11-23 a moved date needs a reason, stored with who moved it, and ops may move the later contract years along 12 months apart. | In effect | [entry](#e-maintenance-editable) |
 
 ### Impact and reporting
 
@@ -159,7 +160,7 @@ data: this repository is public.
 | 2026-05-14 | Impact indicators move from projects to clients / sites (provisional). | Open | [entry](#e-impact-indicators-home) |
 | ≤2026-05 | Commission on projects mixing Add and Subtract phases. | Closed 2026-10-19 (moot) | [entry](#e-open-mixed-commission) |
 | ≤2026-05 | Service payment spreading divides by `term − grace + 1` but applies over `term − grace` (~1.6 % under-collection): bug or intended? | Open | [entry](#e-open-off-by-one) |
-| ≤2026-05 | Insurance base: installation cost or financed retail? | Closed 2026-10-20 (retail con IVA) | [entry](#e-open-insurance-base) |
+| ≤2026-05 | Insurance base: installation cost or financed retail? | Closed 2026-10-20 (retail con IVA); superseded 2026-11-23 (installed cost con IVA) | [entry](#e-open-insurance-base) |
 | ≤2026-05 | FX is a single snapshot at quote time while payouts and payments span years: accepted risk? | Open | [entry](#e-open-fx-timing) |
 | ≤2026-05 | Validate that provider payouts sum to 1.0. | Closed 2026-10-20 (constraint exists) | [entry](#e-open-payout-sum) |
 | ≤2026-05 | Maintenance inflation baseline differed between the NII table and the integration flow. | Closed 2026-10-20 (NII engine deleted) | [entry](#e-open-maint-inflation) |
@@ -551,7 +552,10 @@ optional params: `insuranceBaseAmount` and `maintBaseAmount`.
 defaults maintenance to `installation_cost`.
 
 
-**Status.** In effect. Confirmed 2026-10-20 (Ian, agreed with operations / Fernanda): insurance is calculated on retail con IVA; note that `first_insurance_cost_sin_iva = retail_con_iva × insurance_rate`.
+**Status.** Maintenance half in effect. Insurance half **superseded by
+[2026-11-23](#e-insurance-installed-cost)** (installed cost con IVA, fixed for
+the term). History: confirmed 2026-10-20 (Ian, agreed with operations /
+Fernanda) that insurance was calculated on retail con IVA, `first_insurance_cost_sin_iva = retail_con_iva × insurance_rate`.
 
 <a id="e-premium-10"></a>
 ### 2026-05-14 · Insurance/maintenance premium markup default 10%
@@ -2353,6 +2357,49 @@ visit is Completado".
 deployed (supabase#99), Mantenimientos page live (solar_base_frontend#95),
 dbt tests updated (dbt#44).
 
+> **Amended 2026-11-23** (ops meeting 2026-11-17, Javi and Aurora;
+> solar_base_frontend#104): moving a fecha objetivo needs a **reason**, stored
+> on the row with **who** moved it. When moving a contract year, ops may also
+> move the later contract years: each lands 12 months apart from the new
+> date, including years moved by hand before; completed and deleted
+> maintenances and extra visits never move along. Deleted maintenances show
+> crossed out in their project and never count. Where: supabase migration
+> `20261123150000_project_maintenances_date_edit_reason`, edge function
+> `maintenance-schedule` (rule `planMoveMaintenance` in
+> `_shared/maintenance/seed.ts`), supabase#107; page in
+> solar_base_frontend#118. Backend live 2026-11-23; page pending that merge.
+
+<a id="e-insurance-installed-cost"></a>
+### 2026-11-23 · Insurance is charged on installed cost con IVA, fixed for the term, from today; no regeneration
+
+**Decision.** The insured amount is the installed cost con IVA
+(`installation cost × (1 + tax_rate)`), the same every year of the term (no
+4 %/yr deflation). It applies to every quote and offer generated from
+2026-11-23, when the engine was deployed. Quotes and offers generated before
+keep the insurance they were priced with; none is regenerated. (Proposed by
+Ian 2026-11-11, "Cálculo de Cobertura para Seguros", solar_base_frontend#81;
+effective date and no regeneration decided by Jake 2026-11-23.)
+
+**Why.** The insurer pays the real loss, i.e. the cost to replace the system,
+so insuring Albedo's margin bought cover that never pays out. Regenerating the
+open quotes was rejected: recomputing them with both engines showed the
+change is under 1 % of the client's cuota, and those quotes may already have
+been shown to clients. Between 2026-11-19 and
+the deploy the calculadora already sent "no deflation" (solar_base_frontend#86)
+to the old engine, so quotes from those days insure retail con IVA at a fixed
+amount; they keep it.
+
+**Where.** `_shared/quote-integration-flow.ts::serviciosTable` (insured
+amount), `_shared/quote-constants.ts` (`DEFAULT_INSURANCE_DEFLATION_RATE = 1`);
+supabase#97, deployed at `1a22b78` (quote-generator, offer-generator,
+irr-calculator). A quote stored with `insurance_deflation_rate` 0.96 keeps
+deflating if it is ever regenerated; only the base changes.
+
+**Supersedes.** The insurance half of [2026-05-14 · Service bases](#e-service-bases)
+and the 2026-10-20 closing of [the insurance-base question](#e-open-insurance-base).
+
+**Status.** In effect since 2026-11-23.
+
 <a id="e-open-mixed-commission"></a>
 ### Open · Commission on mixed Add/Subtract phase projects
 
@@ -2373,6 +2420,7 @@ Insurance/maintenance total cost is divided by `term - gracePeriod + 1` but appl
 ### Open · Insurance base: installation cost or financed retail?
 
 > **Closed 2026-10-20: retail con IVA**, as the 2026-05-14 "Service bases" entry says; confirmed by Ian with operations.
+> **Superseded 2026-11-23:** installed cost con IVA, fixed for the term — see [2026-11-23](#e-insurance-installed-cost).
 
 Insurance cost is computed as `insuranceRate × installation_cost_sin_iva`. If the insurance is meant to cover physical asset replacement, the installation cost is correct. If it's meant to protect Albedo's receivable (the financed retail price, ~15-25% higher), there's structural under-insurance. Need clarification from the business on what the insurance covers. Per `4-known-inconsistencies.md` § 3.2.
 

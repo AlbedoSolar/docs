@@ -209,6 +209,8 @@ The system flattens everything into one aggregate number.
 
 ### 3.2 Insurance Protects at Installation Cost, Not Financed Value
 
+> **Resolved 2026-11-23:** insurance is meant to replace the system, so the base is installed cost con IVA, fixed for the term (decisions log, [2026-11-23](6-business-decisions-log.md#e-insurance-installed-cost)). Between 2026-05 and 2026-11-23 the engine actually used retail con IVA. Kept below as history.
+
 **Location:** `serviciosTable()` and `generateNiiTable()` — both use `installationCostSinIva` (or `assetCost`) as the insurance base.
 
 **Problem:** Insurance cost is calculated as `installationCost * insuranceRate`. But the client is financing the retail price (which includes the provider margin and commission markup — typically 15-25% higher). If the insured asset is damaged, the replacement cost might be the installation cost, but Albedo's financial exposure is the remaining balance of the retail price.
