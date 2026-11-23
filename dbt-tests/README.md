@@ -642,7 +642,7 @@ Declared in [`main/models/models_on_static_tables/schema.yml`](https://github.co
 
 **Checks that.** Contado schedules have no down payment and at most two payments unless every row carries a `payment_milestone` label; financed payment numbers don't skip; every quote's flows belong to one estimate.
 
-**Why it exists.** Milestone plans (since 2026-09-10) are a product feature; a >2-payment plan with an unlabelled row is the shape a data edit leaves. 1199-01 is a verified custom schedule (Javi, 2025-10-13).
+**Why it exists.** Milestone plans (since 2026-09-10) are a product feature; a >2-payment plan with an unlabelled row is the shape a data edit leaves. 1199-01 is a verified custom schedule (Javi, 2025-10-13). Soft-deleted rows and quotes are ignored (since 2026-11-23, after retiring the superseded 1835-01-04-01 [QB] schedule).
 
 **When it fails.** `test_description` names the failing check.
 
