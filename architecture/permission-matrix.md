@@ -38,8 +38,8 @@ Source of truth for RLS write policies across all public tables. SELECT access i
 | Table | INSERT | UPDATE | DELETE | Notes |
 |---|---|---|---|---|
 | `projects` | sales, admin | sales, ops, finances, admin | sales, ops, admin | Finance can UPDATE (intended for diligence columns via /finances/diligence). Operations can update/delete but not create. |
-| `sites` | sales, admin | sales, ops, admin | sales, ops, admin | Operations can update/delete but not create |
-| `clients` | sales, admin | sales, admin | sales, admin | — |
+| `sites` | sales, admin | sales, ops, admin; finances (latitude/longitude only) | sales, ops, admin | Operations can update/delete but not create. **Finances (2026-11-23, supabase#112):** may change only `latitude`/`longitude` (guard `trg_sites_finances_coordinates_only`), needed to mark client contracts signed. |
+| `clients` | sales, admin | sales, admin; ops + finances (four impact answers only) | sales, admin | Operations (2026-10-30) and finances (2026-11-23, supabase#112) may change only `women_led`, `youth_led`, `educational_institution`, `non_profit` (guard `guard_clients_operations_impact_only`). **Frontend:** the client page's impact card (solar_base_frontend#121) is editable by admin, sales, operations and finances; the full Editar form stays admin-only. |
 
 ### Admin-only UI gates on `projects` columns
 
