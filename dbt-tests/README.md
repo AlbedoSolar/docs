@@ -153,7 +153,7 @@ Declared in [`main/models/models_on_static_tables/schema.yml`](https://github.co
 
 **Why it exists.** Built from Jake's "cash flow simple.xlsx" (2026-09-25); one labelled row per offending quote/payment so triage reads like the sheet's FALSE cells. Interest is taken as given (two conventions are another test's job).
 
-**When it fails.** Read the label: it names the sheet column that disagrees. Repair the tape row via a migration; if the engine wrote it, fix the engine first (see the 2026-09-25 tape repairs).
+**When it fails.** Read the label: it names the sheet column that disagrees. Repair the tape row via a migration; if the engine wrote it, fix the engine first (see the 2026-09-25 tape repairs). A contract signed with an opción de compra that is not 1 % of the final retail price is listed in the dbt seed `documented_purchase_options.csv` with its signed amount and stays exempt only while the row holds that amount (first entry 2026-11-28: 2828-02-03-02-A03, retail corrected after the offer with payments kept).
 
 **Severity.** error. **Baseline.** 2026-09-25: 0 rows after the tape repairs. **Related.** Decisions log 2026-08-27, 2026-09-25.
 
@@ -510,9 +510,9 @@ Declared in [`main/models/models_on_static_tables/schema.yml`](https://github.co
 
 **Checks that.** Per project, the report's flow rows summed across its month columns equal the cash-flow table for the same window (Jan-21 to Dec-30), and Precio Retail / Costo Proyecto equal the original estimate (tolerance 1.00). Since 2026-10-29 this includes Ingresos por Mantenimiento, and Pago Total includes the maintenance cuota ([decision](../quote-generation/6-business-decisions-log.md#e-eeffs-maintenance)).
 
-**Why it exists.** Catches a month lost or double-counted by the pivot (MAX per month), a currency mix-up, or a signing month outside the window.
+**Why it exists.** Catches a month lost or double-counted by the month join, a currency mix-up, or a signing month outside the window. It caught 879-01 on 2026-11-25: two cash-flow rows in May 2026 (the cuota and an early payoff) and the report kept only one; since 2026-11-28 the reports sum cash flows per month.
 
-**When it fails.** Compare the project's rows with the cash-flow table; the window ruling (2026-10-08) keeps the Dec-30 cutoff.
+**When it fails.** Compare the project's rows with the cash-flow table; the window ruling (2026-10-08) keeps the Dec-30 cutoff. The reports are tables rebuilt nightly, so a fix to the cash flows shows the next morning.
 
 **Severity.** error. **Baseline.** 2026-10-08: 0 rows, 230 GTQ + 36 USD projects. **Related.** Tag `eeffs`.
 
