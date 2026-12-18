@@ -83,6 +83,8 @@ Every automated check that runs against production data in the `dbt` repo, one l
 | [test_data_consistency](https://github.com/AlbedoSolar/dbt/blob/main/main/tests/tests_on_static_tables/test_data_consistency.sql) | Estimates point at the project their reference names; quote `sale_type` is Financiado or Contado. | error | [entry](#t-data-consistency) |
 | [test_interest_rates_match_dbt_calculations](https://github.com/AlbedoSolar/dbt/blob/main/main/tests/tests_on_static_tables/test_interest_rates_match_dbt_calculations.sql) | `quotes.monthly_interest_rate` equals the rate dbt derives in `stg_calculated__interest_rates` for the same project. | error | [entry](#t-interest-rates-match-dbt-calculations) |
 | [test_exchange_rates_gap_free](https://github.com/AlbedoSolar/dbt/blob/main/main/tests/tests_on_static_tables/test_exchange_rates_gap_free.sql) | The GTQ exchange-rate series has no missing date between its start and end, and the newest rate is at most 3 days old. | error | [entry](#t-exchange-rates-gap-free) |
+| [test_convert_currency_macro](https://github.com/AlbedoSolar/dbt/blob/main/main/tests/tests_on_static_tables/test_convert_currency_macro.sql) | The `convert_currency` macro returns the right amount for every USD / GTQ / HNL pair and NULL for an unknown currency or a missing rate (fixed inputs; reads no table). | error | [entry](#t-convert-currency-macro) |
+| [test_invoice_payment_currencies_are_convertible](https://github.com/AlbedoSolar/dbt/blob/main/main/tests/tests_on_static_tables/test_invoice_payment_currencies_are_convertible.sql) | Every row of `zoho_invoices` and `lease_payments` is in USD or GTQ, the only currencies the reports that read them convert correctly today. | error | [entry](#t-invoice-payment-currencies-are-convertible) |
 
 ### Maintenance
 
@@ -688,6 +690,32 @@ Declared in [`main/models/models_on_static_tables/schema.yml`](https://github.co
 **Severity.** error. **Baseline.** 0 rows (2026-08-27).
 
 **Source.** [`main/tests/tests_on_static_tables/test_exchange_rates_gap_free.sql`](https://github.com/AlbedoSolar/dbt/blob/main/main/tests/tests_on_static_tables/test_exchange_rates_gap_free.sql)
+
+<a id="t-convert-currency-macro"></a>
+### test_convert_currency_macro
+
+**Checks that.** The `convert_currency` macro gives the right amount for every pair of USD, GTQ and HNL, returns the amount untouched when both currencies are the same, and returns NULL (never a default rate) for a currency it does not know, a missing rate or a zero rate. It uses fixed inputs (1 USD = 8 GTQ = 25 HNL) and reads no table.
+
+**Why it exists.** The older conversion macros treat every non-USD amount as quetzales and fall back to a rate of 7.7. Honduras invoices and payments are in lempiras (infra #544), so reports that will read them need a conversion that knows HNL, and that conversion must not drift.
+
+**When it fails.** Someone changed the macro. The output names the case and shows expected and actual. Fix `macros/convert_currency.sql`; do not edit the test to match.
+
+**Severity.** error. **Baseline.** 0 rows on 2026-12-18. **Related.** dbt `main/CALCULATIONS.md`, "Currency conversion (`convert_currency`)".
+
+**Source.** [`main/tests/tests_on_static_tables/test_convert_currency_macro.sql`](https://github.com/AlbedoSolar/dbt/blob/main/main/tests/tests_on_static_tables/test_convert_currency_macro.sql)
+
+<a id="t-invoice-payment-currencies-are-convertible"></a>
+### test_invoice_payment_currencies_are_convertible
+
+**Checks that.** Every invoice (`zoho_invoices`) and payment (`lease_payments`) is in USD or GTQ. A row with no currency counts as a failure too.
+
+**Why it exists.** The Debita loan tape, payment tape and snapshots convert these amounts with macros that only know dollars and quetzales. A lempira row does not raise an error: its amount is divided by the quetzal rate and comes out about 3.5 times too high, or blank. A nightly QuickBooks sync for Honduras is being built (infra #544); this test turns the nightly red the first night a lempira row reaches these tables before the reports are ready for it.
+
+**When it fails.** The output lists the table, the currency and how many rows. Do not delete or rewrite the rows. Tell Jake: the reports that read the table have to be moved to `convert_currency` (the Debita marts with their owner), and only then is the currency added to the test's list. Until that is done, treat the Honduras figures in the Debita reports as wrong.
+
+**Severity.** error. **Baseline.** 0 rows on 2026-12-18 (invoices: GTQ 3,514, USD 171; payments: GTQ 3,890, USD 237). **Related.** infra #544.
+
+**Source.** [`main/tests/tests_on_static_tables/test_invoice_payment_currencies_are_convertible.sql`](https://github.com/AlbedoSolar/dbt/blob/main/main/tests/tests_on_static_tables/test_invoice_payment_currencies_are_convertible.sql)
 
 ## Maintenance
 
