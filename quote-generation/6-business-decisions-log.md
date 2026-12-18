@@ -150,6 +150,7 @@ data: this repository is public.
 | 2026-10-21 | Quote status transitions have one home: service_role code (`approve-quote-variant`, `disapprove-quote-variant`, `set-quote-status`, the contract-generator, `annul_project()`), enforced by column grants on `quotes.status`. | Decided | [entry](#e-quote-status-one-home) |
 | 2026-10-21 | Database code computes nothing; it may refuse a write that breaks an invariant (RLS, grants, raising triggers) and may cascade only in an audit-only or ruled-and-documented trigger. | In effect | [entry](#e-db-compute-refuse-cascade) |
 | 2026-11-09 | Project workflow status stops at `signed` (or `signed_and_addended`); `active` is retired. Whether a system is installed or operating comes from the governance milestones. | In effect | [entry](#e-workflow-stops-at-signed) |
+| 2026-12-18 | Honduras accounting data is stored in the currency it was recorded in (lempiras or dollars). In dollar reports, the amount owed is the dollar schedule and the paid share comes from the invoice's settled share; a stored exchange rate is only a fallback. | Decided | [entry](#e-hn-lempira-dollar-reports) |
 
 ## Open questions
 
@@ -2399,6 +2400,18 @@ deflating if it is ever regenerated; only the base changes.
 and the 2026-10-20 closing of [the insurance-base question](#e-open-insurance-base).
 
 **Status.** In effect since 2026-11-23.
+
+<a id="e-hn-lempira-dollar-reports"></a>
+### 2026-12-18 · Honduras: store lempiras as lempiras; dollar reports read the paid share from the invoice
+
+**Decision.** Honduras invoices and payments are stored in the currency the accounting system recorded them in, with the bank account they landed in; nothing is converted when it is loaded. A report that must be in dollars (loan tape, investor reports) takes the amount owed per cuota from the dollar schedule and the paid share from the invoice: the settled share of the lempira invoice is the paid share of the dollar cuota. A stored exchange rate is used only for an invoice that cannot be matched to a cuota (at the transaction's date) and for "what is this lempira balance worth today" figures (at today's rate). (Jake, 2026-12-18, on the Honduras accountant's answers of the same day.)
+
+**Why.** Honduras contracts are in dollars and invoiced in lempiras. The accountant converts each cuota at the bank's buy rate at the month-end close; clients pay in lempiras or dollars, varying month to month, and the money stays in the account it was paid into. No rate Solar Base stores (a daily market rate) reproduces the bank's month-end buy rate, so converting invoiced lempiras back to dollars would show a false over- or under-payment on every invoice. Reading the settled share needs no rate. Alternatives considered: convert at the invoice date's stored rate (false differences); convert at today's rate (right only for cash still held in lempiras, and part of the cash is already dollars).
+
+**Where.** infra #544 (nightly accounting sync for Honduras; landing schema `qbo_raw`, supabase#139). dbt `macros/convert_currency.sql` and `test_invoice_payment_currencies_are_convertible` (dbt#47) for the fallback and the tripwire. The dollar reports (`mart_debita_*`) do not apply this rule yet; that change is pending with their owner. Depends on each invoice carrying its project reference (on the invoice line's product since about 2026-11).
+
+**Status.** Decided.
+
 
 <a id="e-open-mixed-commission"></a>
 ### Open · Commission on mixed Add/Subtract phase projects
