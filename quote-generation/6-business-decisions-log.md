@@ -2432,7 +2432,7 @@ effect that day, not the rules of the original quote.
 cost. On 600-02-07 that gives Q36,793.68, against Q35,209.26 with today's
 rules. Jake will watch the effect in practice.
 
-**Where.** Not built yet: frozen price basis, infra issue
+**Where.** Built and switched off (supabase#164): frozen price basis, infra issue
 [#751](https://github.com/AlbedoSolar/albedo-automations-infra/issues/751).
 
 **Status.** Decided.

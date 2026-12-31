@@ -33,6 +33,11 @@ Source of truth for RLS write policies across all public tables. SELECT access i
 | `estimate_affiliates` | sales, admin | sales, admin | sales, admin | Yes — inherits from parent estimate |
 | `monthly_cash_flows` | sales, admin | sales, admin | sales, admin | Yes — inherits from parent quote |
 
+`price_bases` (saved prices, infra#751) has no write policy: only the engine
+writes it, and only admins can read it. "Actualizar precio" in the calculadora
+goes through `quote-rates`, which checks on the server that the signed-in user
+is sales or admin. Switched off as of 2026-12-31.
+
 ### Project/Site/Client Tables (no signed protection)
 
 | Table | INSERT | UPDATE | DELETE | Notes |
