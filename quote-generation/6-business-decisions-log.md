@@ -74,6 +74,7 @@ data: this repository is public.
 | 2026-10-01 | Albedo cartera: 12 % default margin (config) with per-phase override; Socio: the provider's discount. | In effect | [entry](#e-albedo-margin-12) |
 | 2026-10-09 | One terms row per provider (payout split + socio discount); no discount = 0 %; sales floor 5 % on the Albedo margin. | In effect | [entry](#e-provider-terms) |
 | 2026-10-20 | One quoter configuration for everyone: the single active `quote_generator_configs` row holds the defaults; no per-user or per-version configs. | In effect | [entry](#e-one-config) |
+| 2026-12-31 | When the installer's cost changes on a deal already presented, the changed cost is priced with today's rules, not the rules of the original quote. | Decided | [entry](#e-changed-cost-today-rules) |
 
 ### Services: insurance, maintenance, legal
 
@@ -2419,6 +2420,22 @@ twice. The point table of [2026-05-13](#e-impact-discount) does not change.
 **Where.** `irr-calculator/index.ts`, `_shared/quote-impact.ts`; supabase#148.
 
 **Status.** In effect since 2026-12-31 (supabase#148, deployed at `bd21be3`).
+
+<a id="e-changed-cost-today-rules"></a>
+### 2026-12-31 · A changed installer cost is priced with today's rules
+
+**Decision.** (Jake, 2026-12-31.) When the installer's cost changes on a deal
+already presented to the client, the changed cost is priced with the rules in
+effect that day, not the rules of the original quote.
+
+**Why.** The alternative was to apply the original quote's rules to the new
+cost. On 600-02-07 that gives Q36,793.68, against Q35,209.26 with today's
+rules. Jake will watch the effect in practice.
+
+**Where.** Built and switched off (supabase#164): frozen price basis, infra issue
+[#751](https://github.com/AlbedoSolar/albedo-automations-infra/issues/751).
+
+**Status.** Decided.
 
 <a id="e-open-mixed-commission"></a>
 ### Open · Commission on mixed Add/Subtract phase projects
