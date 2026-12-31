@@ -58,7 +58,8 @@ data: this repository is public.
 | ~2026-03 | Public offer page shows base term ±12 months × {0 %, 10 %} down payment. | In effect | [entry](#e-offer-matrix) |
 | ~2026-04 | Down payment: explicit amount → request percentage → legacy estimate percentage; stored per quote. | In effect | [entry](#e-down-payment-chain) |
 | 2026-05-08 | Retail = phase cost ÷ (1 − margin) for every phase, whatever the direction. | In effect | [entry](#e-retail-gross-up) |
-| 2026-05-13 | Each impact category = 1 point; points lower the target IRR (0.25 pp at 1 point, 2.00 pp at 6); computed in the engine. | In effect | [entry](#e-impact-discount) |
+| 2026-05-13 | Each impact category = 1 point; points lower the tier limits (0.25 pp at 1 point, 2.00 pp at 6); computed in the engine. | In effect | [entry](#e-impact-discount) |
+| 2026-12-31 | Impact lowers the limits (tiers and minimum APR), never the IRR a calculation aims at. | Decided | [entry](#e-impact-limits-only) |
 | 2026-06-23 | Displayed monthly payment = median over paying months; the engine KPI and rep matrix use month 10. | In effect | [entry](#e-median-payment) |
 | 2026-07-10 | Default WACC 9 % everywhere (payload → config → constant). | In effect | [entry](#e-wacc-9) |
 | 2026-07-13 | The tier term-solver is gone; `offer-generator` has one job; tiers are an IRR label only. | In effect | [entry](#e-solve-tiers-deleted) |
@@ -510,6 +511,8 @@ the classification thresholds.
 
 
 **Status.** In effect. Since 2026-07 the discount is computed in the engine (`_shared/quote-impact.ts`: impact score → IRR adjustment and APR-floor discount) and returned as `impact_irr_adjustment`; the calculadora only displays it.
+
+**Clarified 2026-12-31**: the points move the tier limits and the minimum APR, not the target of a solve. See [2026-12-31](#e-impact-limits-only).
 
 <a id="e-commission-in-retail-open"></a>
 ### 2026-05-14 · Commission added to retail (open)
@@ -2399,6 +2402,23 @@ deflating if it is ever regenerated; only the base changes.
 and the 2026-10-20 closing of [the insurance-base question](#e-open-insurance-base).
 
 **Status.** In effect since 2026-11-23.
+
+<a id="e-impact-limits-only"></a>
+### 2026-12-31 · Impact lowers the limits, never the IRR a calculation aims at
+
+**Decision.** Impact points lower the calculadora's tier limits (including the
+12 % needed to generate an offer) and the minimum APR. When the engine solves
+for a payment or a term, it aims at exactly the IRR asked for, on every
+project. (Jake, 2026-12-31.)
+
+**Why.** The discount exists so sales can quote impact projects more leniently,
+and lower limits do that. The dial also lowered the target, which the offer did
+not, and solving again from an already discounted IRR took the discount off
+twice. The point table of [2026-05-13](#e-impact-discount) does not change.
+
+**Where.** `irr-calculator/index.ts`, `_shared/quote-impact.ts`; supabase#148.
+
+**Status.** Decided; in effect when supabase#148 deploys.
 
 <a id="e-open-mixed-commission"></a>
 ### Open · Commission on mixed Add/Subtract phase projects
