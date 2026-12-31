@@ -179,7 +179,7 @@ Declared in [`main/models/models_on_static_tables/schema.yml`](https://github.co
 
 **Why it exists.** Two engines wrote signed cash flows with different conventions; both are legitimate. A schedule that fits neither is a real defect.
 
-**When it fails.** Output names the quote and the failing-row counts per convention. Repair the rows that break the convention the rest of the schedule follows.
+**When it fails.** Output names the quote and the failing-row counts per convention. Repair the rows that break the convention the rest of the schedule follows. A documented write-off (client pays nothing, principal retired equals exactly the project's amount in `seeds/negotiated_chain_adjustments.csv`) is skipped while it holds that amount; first case 871-01, early termination (added 2026-12-31 after nightly red 12-24→12-31).
 
 **Severity.** error. **Baseline.** 2026-08-25 census: 13,214 principal rows, all fit one convention. **Related.** Mirrors test_interest_payments_match.
 
@@ -231,7 +231,7 @@ Declared in [`main/models/models_on_static_tables/schema.yml`](https://github.co
 
 **Why it exists.** Chain-aware since Jake's 2026-08-28 ruling: a mid-life adenda is healthy chain-wide even though its post-seam schedule alone does not match retail.
 
-**When it fails.** Either the chain over/under-collects without a documented reason (fix the schedule) or a negotiated change is missing from the seed (add it with the ruling reference).
+**When it fails.** Either the chain over/under-collects without a documented reason (fix the schedule) or a negotiated change is missing from the seed (add it with the ruling reference). Since 2026-12-31 the documented amount may close either identity: 871-01 follows the QB-era one because its grace rows already carry their interest.
 
 **Severity.** error. **Baseline.** 0 rows on 2026-08-28. **Related.** Decisions log 2026-08-25 (1499-01), 2026-09-01 (810-07), 2026-09-29 (1037-01).
 
