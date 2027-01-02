@@ -74,7 +74,7 @@ data: this repository is public.
 | 2026-10-01 | Albedo cartera: 12 % default margin (config) with per-phase override; Socio: the provider's discount. | In effect | [entry](#e-albedo-margin-12) |
 | 2026-10-09 | One terms row per provider (payout split + socio discount); no discount = 0 %; sales floor 5 % on the Albedo margin. | In effect | [entry](#e-provider-terms) |
 | 2026-10-20 | One quoter configuration for everyone: the single active `quote_generator_configs` row holds the defaults; no per-user or per-version configs. | In effect | [entry](#e-one-config) |
-| 2026-12-31 | When the installer's cost changes on a deal already presented, the changed cost is priced with today's rules, not the rules of the original quote. | Decided | [entry](#e-changed-cost-today-rules) |
+| 2026-12-31 | When the installer's cost changes on a deal already presented, the changed cost is priced with today's rules, not the rules of the original quote. | In effect | [entry](#e-changed-cost-today-rules) |
 
 ### Services: insurance, maintenance, legal
 
@@ -2432,10 +2432,10 @@ effect that day, not the rules of the original quote.
 cost. On 600-02-07 that gives Q36,793.68, against Q35,209.26 with today's
 rules. Jake will watch the effect in practice.
 
-**Where.** Built and switched off (supabase#164): frozen price basis, infra issue
+**Where.** supabase#164, frozen price basis, infra issue
 [#751](https://github.com/AlbedoSolar/albedo-automations-infra/issues/751).
 
-**Status.** Decided.
+**Status.** In effect since 2027-01-02.
 
 <a id="e-open-mixed-commission"></a>
 ### Open · Commission on mixed Add/Subtract phase projects

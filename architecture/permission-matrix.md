@@ -36,7 +36,7 @@ Source of truth for RLS write policies across all public tables. SELECT access i
 `price_bases` (saved prices, infra#751) has no write policy: only the engine
 writes it, and only admins can read it. "Actualizar precio" in the calculadora
 goes through `quote-rates`, which checks on the server that the signed-in user
-is sales or admin. Switched off as of 2026-12-31.
+is sales or admin. On for every estimate since 2027-01-02.
 
 ### Project/Site/Client Tables (no signed protection)
 
